@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhythm AI - Your Personal AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --accent-color: #a78bfa;
+            --background: #f8fafc;
+            --text-color: #1e293b;
+            --chat-bg: #ffffff;
+            --user-msg: #e0e7ff;
+            --bot-msg: #f1f5f9;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+        }
+
+        .dark {
+            --primary-color: #818cf8;
+            --primary-dark: #6366f1;
+            --secondary-color: #a78bfa;
+            --accent-color: #c4b5fd;
+            --background: #0f172a;
+            --text-color: #f8fafc;
+            --chat-bg: #1e293b;
+            --user-msg: #3730a3;
+            --bot-msg: #1e1b4b;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            background: var(--chat-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .chat-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header::before {
+            content: '●';
+            color: #4caf50;
+            font-size: 1.5rem;
+            line-height: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            scroll-behavior: smooth;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-lg);
+            line-height: 1.6;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+            word-wrap: break-word;
+        }
+
+        .message p {
+            margin-bottom: 0.5rem;
+        }
+
+        .message p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message ul, .message ol {
+            margin: 0.5rem 0 0.5rem 1.5rem;
+        }
+
+        .message a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .message a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .message pre {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+
+        .message code {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.2rem 0.4rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9em;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-msg);
+            border-bottom-right-radius: var(--radius-sm);
+            color: #1e293b;
+            border-top-right-radius: var(--radius-sm);
+            margin-left: 15%;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: var(--bot-msg);
+            border-bottom-left-radius: var(--radius-sm);
+            border-top-left-radius: var(--radius-sm);
+            margin-right: 15%;
+            animation: slideInLeft 0.3s ease;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            background: var(--chat-bg);
+            border-top: 1px solid var(--border-color);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: var(--chat-bg);
+            color: var(--text-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        #user-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        #user-input::placeholder {
+            color: #94a3b8;
+        }
+
+        #user-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        #send-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            margin-left: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        #send-button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        #send-button:active {
+            transform: translateY(0);
+        }
+
+        #send-button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #send-button svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        #send-button:not(:disabled):hover svg {
+            transform: scale(1.1);
+        }
+
+        #send-button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0.75rem 1rem;
+            background-color: var(--bot-msg);
+            border-radius: var(--radius-lg);
+            align-self: flex-start;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            animation: fadeIn 0.3s ease;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #666;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem 1rem;
+            background: var(--chat-bg);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .suggestion {
+            background: var(--bot-msg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+            white-space: nowrap;
+        }
+
+        .suggestion:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+            border-color: var(--primary-color);
+        }
+
+        .suggestion:active {
+            transform: translateY(0);
+        }
+
+        .suggestion:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { 
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from { 
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-toggle:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .message {
+                max-width: 90%;
+                font-size: 0.9rem;
+            }
+            
+            .user-message {
+                margin-left: 10%;
+            }
+
+            .bot-message {
+                margin-right: 10%;
+            }
+
+            .suggestions {
+                padding: 0.5rem 0.75rem 0.75rem;
+                gap: 0.4rem;
+            }
+
+            .suggestion {
+                font-size: 0.8rem;
+                padding: 0.3rem 0.7rem;
+            }
+
+            .chat-input {
+                padding: 0.75rem;
+            }
+
+            #user-input {
+                font-size: 0.9rem;
+                padding: 0.6rem 0.9rem;
+            }
+
+            #send-button {
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            header {
+                padding: 1rem 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .tagline {
+                font-size: 1rem;
+            }
+
+            .theme-toggle {
+                top: 0.5rem;
+                right: 0.5rem;
+                width: 2rem;
+                height: 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rhythm AI</h1>
+            <p class="tagline">Your personal AI assistant</p>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </header>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <span>Rhythm AI Assistant</span>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    Hi there! I'm Rhythm's AI assistant. How can I help you learn about Rhythm today?
+                </div>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+                <button class="suggestion" onclick="sendMessage('Tell me about Rhythm')">👤 About Rhythm</button>
+                <button class="suggestion" onclick="sendMessage('What are Rhythm\'s academic achievements?')">🎓 Academics</button>
+                <button class="suggestion" onclick="sendMessage('What projects has Rhythm worked on?')">💻 Projects</button>
+                <button class="suggestion" onclick="sendMessage('What are Rhythm\'s skills?')">🛠️ Skills</button>
+                <button class="suggestion" onclick="sendMessage('How can I contact Rhythm?')">📞 Contact</button>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                <button id="send-button" onclick="sendMessageFromInput()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2025 Rhythm Dahal. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        // Enhanced knowledge base with more structured information
+        const knowledgeBase = {
+            // System message to set the AI's behavior
+            systemMessage: {
+                role: "system",
+                content: "You are Rhythm AI, a helpful assistant that provides information about Rhythm Dahal, a 16-year-old student at Parkview High School. You are knowledgeable about his academic achievements, projects, skills, and contact information. Be friendly, professional, and concise in your responses. If asked about topics outside your knowledge, politely state that you don't have that information but can help with other questions about Rhythm."
+            },
+            
+            // Context about Rhythm
+            context: {
+                about: "Rhythm Dahal is a 16-year-old student at Parkview High School with a 3.9 GPA, ranked 198/850 in his class. He is passionate about Artificial Intelligence, Machine Learning, and creative design. Rhythm aspires to major in AI and ML, combining his technical skills with creative problem-solving abilities.",
+                
+                academics: {
+                    completed: [
+                        "AP World History",
+                        "AP Precalculus", 
+                        "AP Psychology",
+                        "AP Seminar"
+                    ],
+                    current: [
+                        "AP Research",
+                        "AP Language and Composition",
+                        "AP US History",
+                        "AP Computer Science Principles",
+                        "AP Calculus BC"
+                    ],
+                    gpa: "3.9",
+                    class_rank: "198/850"
+                },
+                
+                projects: [
+                    {
+                        name: "Next-Gen Graphic Design Group",
+                        description: "A LinkedIn group founded by Rhythm for sharing design trends and techniques.",
+                        link: "https://www.linkedin.com/groups/..."
+                    },
+                    {
+                        name: "Real Estate Video Editing",
+                        description: "Creates promotional content for Virtual Properties Realty, showcasing properties through engaging video content.",
+                        link: "#"
+                    },
+                    {
+                        name: "AP Class Selection Tool",
+                        description: "A web application that helps high school students choose appropriate AP classes based on their interests and academic goals.",
+                        link: "#"
+                    },
+                    {
+                        name: "NASA Space Exploration Concept",
+                        description: "A project exploring autonomous space exploration technology that could aid in Mars exploration, asteroid mining, and interstellar travel.",
+                        link: "#"
+                    },
+                    {
+                        name: "AI Personality Analyzer",
+                        description: "An intelligent tool that analyzes personality traits using AI, demonstrating skills in artificial intelligence and machine learning applications for psychological assessment.",
+                        link: "#"
+                    },
+                    {
+                        name: "Lock Inn Planner",
+                        description: "A real-time daily planner designed to help users stay focused on the present moment by only showing the current day's tasks.",
+                        link: "#"
+                    },
+                    {
+                        name: "HealingTogether Mental Health Initiative",
+                        description: "A mental health awareness program founded by Rhythm to support students and break the stigma around mental health through social media outreach and peer support.",
+                        link: "https://www.instagram.com/healingtogether.ga/"
+                    }
+                ],
+                
+                skills: [
+                    "Artificial Intelligence",
+                    "Machine Learning",
+                    "Web Development",
+                    "Graphic Design",
+                    "Video Editing",
+                    "UI/UX Design",
+                    "Python",
+                    "JavaScript",
+                    "HTML/CSS",
+                    "Data Analysis",
+                    "Project Management"
+                ],
+                
+                contact: {
+                    email: "dahalrhythm5@gmail.com",
+                    phone: "(470) 525-0521",
+                    linkedin: "https://www.linkedin.com/in/rhythm-dahal-5b3b3b1b2/",
+                    instagram: "https://www.instagram.com/rhythm.dahal/"
+                },
+                
+                achievements: [
+                    "Ranked 198/850 in class",
+                    "3.9 GPA",
+                    "Founder of HealingTogether Mental Health Initiative",
+                    "Founder of Next-Gen Graphic Design Group on LinkedIn"
+                ]
+            },
+            
+            // Common questions and their answers
+            faqs: [
+                {
+                    question: "who are you",
+                    answer: "I'm Rhythm AI, a virtual assistant created to share information about Rhythm Dahal, a 16-year-old student passionate about AI, ML, and technology. I can tell you about his academic journey, projects, skills, and how to contact him."
+                },
+                {
+                    question: "what can you do",
+                    answer: "I can provide information about Rhythm's background, academic achievements, projects, skills, and contact details. You can ask me about his education, the projects he's worked on, his skills, or how to get in touch with him."
+                },
+                {
+                    question: "how old is rhythm",
+                    answer: "Rhythm is 16 years old."
+                },
+                {
+                    question: "what school does rhythm go to",
+                    answer: "Rhythm attends Parkview High School."
+                },
+                {
+                    question: "what is rhythm's gpa",
+                    answer: "Rhythm has a 3.9 GPA."
+                },
+                {
+                    question: "what is rhythm's class rank",
+                    answer: "Rhythm is ranked 198 out of 850 students in his class."
+                },
+                {
+                    question: "what are rhythm's interests",
+                    answer: "Rhythm is passionate about Artificial Intelligence, Machine Learning, creative design, web development, and using technology to solve problems. He's also interested in mental health advocacy and education."
+                },
+                {
+                    question: "what projects has rhythm worked on",
+                    answer: "Rhythm has worked on several projects including: 1) Next-Gen Graphic Design Group, 2) Real Estate Video Editing, 3) AP Class Selection Tool, 4) NASA Space Exploration Concept, 5) AI Personality Analyzer, 6) Lock Inn Planner, and 7) HealingTogether Mental Health Initiative. Would you like more details about any of these?"
+                },
+                {
+                    question: "how can i contact rhythm",
+                    answer: "You can contact Rhythm through the following channels:\n- Email: dahalrhythm5@gmail.com\n- Phone: (470) 525-0521\n- LinkedIn: linkedin.com/in/rhythm-dahal-5b3b3b1b2\n- Instagram: @rhythm.dahal"
+                },
+                {
+                    question: "what is healingtogether",
+                    answer: "HealingTogether is a mental health awareness initiative founded by Rhythm. It's a program aimed at supporting students and breaking the stigma around mental health through social media outreach, peer support, and creating safe spaces for dialogue about mental health."
+                },
+                {
+                    question: "what ap classes is rhythm taking",
+                    answer: "Rhythm is currently taking these AP courses: AP Research, AP Language and Composition, AP US History, AP Computer Science Principles, and AP Calculus BC. He has previously completed AP World History, AP Precalculus, AP Psychology, and AP Seminar."
+                },
+                {
+                    question: "what are rhythm's skills",
+                    answer: "Rhythm has skills in: Artificial Intelligence, Machine Learning, Web Development, Graphic Design, Video Editing, UI/UX Design, Python, JavaScript, HTML/CSS, Data Analysis, and Project Management."
+                }
+            ],
+            
+            // Default responses
+            defaultResponses: [
+                "I'm not sure I have that specific information. Could you rephrase your question or ask about something else? I can tell you about Rhythm's background, academics, projects, or how to contact him.",
+                "I don't have that information, but I'd be happy to help with other questions about Rhythm's education, projects, or skills.",
+                "I'm not certain about that, but I can share information about Rhythm's academic achievements, the projects he's worked on, or how to get in touch with him.",
+                "That's an interesting question! While I don't have that specific information, I can tell you about Rhythm's background, education, and the projects he's been involved with.",
+                "I'm not sure about that detail. Could you ask about something else? I can help with information about Rhythm's academics, projects, or contact details."
+            ]
+        };
+
+        // Function to add a message to the chat
+        function addMessage(message, isUser = false, isHTML = false) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            if (isHTML) {
+                messageDiv.innerHTML = message;
+            } else {
+                // Simple XSS protection by using textContent for non-HTML messages
+                messageDiv.textContent = message;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Add a small delay before auto-scrolling to ensure the message is rendered
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 50);
+        }
+
+        // Function to show typing indicator
+        function showTypingIndicator(show) {
+            let indicator = document.getElementById('typing-indicator');
+            if (!indicator && show) {
+                indicator = document.createElement('div');
+                indicator.id = 'typing-indicator';
+                indicator.className = 'typing-indicator';
+                indicator.innerHTML = '<span></span><span></span><span></span>';
+                document.getElementById('chat-messages').appendChild(indicator);
+                document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+            } else if (indicator && !show) {
+                indicator.remove();
+            }
+        }
+
+        // Function to find the best matching FAQ
+        function findBestMatchingFAQ(question) {
+            const normalizedQuestion = question.toLowerCase().trim();
+            
+            // First, check for exact matches in the FAQ
+            for (const faq of knowledgeBase.faqs) {
+                if (normalizedQuestion.includes(faq.question)) {
+                    return faq.answer;
+                }
+            }
+            
+            // If no exact match, try to find the most relevant FAQ
+            const words = normalizedQuestion.split(/\s+/);
+            let bestMatch = null;
+            let highestScore = 0;
+            
+            for (const faq of knowledgeBase.faqs) {
+                const faqWords = faq.question.split(/\s+/);
+                let score = 0;
+                
+                for (const word of words) {
+                    if (word.length < 3) continue; // Skip short words
+                    for (const faqWord of faqWords) {
+                        if (faqWord.includes(word) || word.includes(faqWord)) {
+                            score++;
+                            break;
+                        }
+                    }
+                }
+                
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = faq.answer;
+                }
+            }
+            
+            return bestMatch;
+        }
+
+        // Function to generate a response using the knowledge base
+        function generateResponse(input) {
+            // Check FAQ first
+            const faqResponse = findBestMatchingFAQ(input);
+            if (faqResponse) {
+                return faqResponse;
+            }
+            
+            // If no FAQ match, try to generate a response based on the input
+            const normalizedInput = input.toLowerCase();
+            
+            // Check for greetings
+            if (/(hello|hi|hey|greetings|what's up|howdy)/i.test(normalizedInput)) {
+                return "Hello! I'm Rhythm AI. How can I help you learn about Rhythm today?";
+            }
+            
+            // Check for thanks
+            if (/(thanks|thank you|appreciate|thx|ty)/i.test(normalizedInput)) {
+                return "You're welcome! Is there anything else you'd like to know about Rhythm?";
+            }
+            
+            // Check for projects
+            if (/(project|work|create|build|made|develop)/i.test(normalizedInput)) {
+                let projectsList = "Rhythm has worked on several interesting projects, including:\n\n";
+                knowledgeBase.context.projects.forEach((project, index) => {
+                    projectsList += `${index + 1}. **${project.name}**: ${project.description}`;
+                    if (project.link && project.link !== "#") {
+                        projectsList += ` [Learn more](${project.link})`;
+                    }
+                    projectsList += "\n\n";
+                });
+                return projectsList;
+            }
+            
+            // Check for contact information
+            if (/(contact|email|phone|number|reach|get in touch|how to reach)/i.test(normalizedInput)) {
+                const contact = knowledgeBase.context.contact;
+                return `You can reach Rhythm through these channels:\n\n` +
+                       `📧 **Email**: [${contact.email}](mailto:${contact.email})\n` +
+                       `📱 **Phone**: [${contact.phone}](tel:${contact.phone.replace(/[^0-9+]/g, '')})\n` +
+                       `💼 **LinkedIn**: [Connect on LinkedIn](${contact.linkedin})\n` +
+                       `📸 **Instagram**: [@rhythm.dahal](${contact.instagram})\n\n` +
+                       `Feel free to reach out for collaborations or opportunities!`;
+            }
+            
+            // Check for academics
+            if (/(academic|school|gpa|grade|class|course|ap|advanced placement)/i.test(normalizedInput)) {
+                return `**Academic Information**\n\n` +
+                       `🎓 **GPA**: ${knowledgeBase.context.academics.gpa}\n` +
+                       `🏆 **Class Rank**: ${knowledgeBase.context.academics.class_rank}\n\n` +
+                       `📚 **Current AP Courses**:\n${knowledgeBase.context.academics.current.join(", ")}\n\n` +
+                       `✅ **Completed AP Courses**:\n${knowledgeBase.context.academics.completed.join(", ")}`;
+            }
+            
+            // Check for skills
+            if (/(skill|ability|what can you do|expertise|proficient)/i.test(normalizedInput)) {
+                return `**Skills & Expertise**\n\n` +
+                       `Rhythm has developed skills in various areas, including:\n\n` +
+                       knowledgeBase.context.skills.map(skill => `• ${skill}`).join("\n") +
+                       `\n\nHe's particularly passionate about AI, ML, and using technology to solve real-world problems.`;
+            }
+            
+            // If no specific match, return a default response
+            const randomIndex = Math.floor(Math.random() * knowledgeBase.defaultResponses.length);
+            return knowledgeBase.defaultResponses[randomIndex];
+        }
+
+        // Function to process user input and generate response
+        async function processInput(input) {
+            input = input.trim();
+            if (!input) return;
+            
+            // Show typing indicator
+            showTypingIndicator(true);
+            
+            try {
+                // First, check if we can answer from the knowledge base
+                const kbResponse = generateResponse(input);
+                
+                // Simulate thinking time (minimum 500ms, up to 1500ms)
+                const thinkingTime = 500 + Math.random() * 1000;
+                
+                setTimeout(() => {
+                    showTypingIndicator(false);
+                    
+                    // If we have a good response from the knowledge base, use it
+                    if (kbResponse) {
+                        // Convert markdown links to HTML
+                        let formattedResponse = kbResponse;
+                        formattedResponse = formattedResponse.replace(
+                            /\[([^\]]+)\]\(([^)]+)\)/g, 
+                            '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+                        );
+                        
+                        // Convert markdown bold to HTML
+                        formattedResponse = formattedResponse.replace(
+                            /\*\*([^*]+)\*\*/g, 
+                            '<strong>$1</strong>'
+                        );
+                        
+                        // Convert newlines to <br> tags
+                        formattedResponse = formattedResponse.replace(/\n/g, '<br>');
+                        
+                        addMessage(formattedResponse, false, true);
+                        return;
+                    }
+                    
+                    // If we get here, we couldn't find a good response
+                    const randomIndex = Math.floor(Math.random() * knowledgeBase.defaultResponses.length);
+                    addMessage(knowledgeBase.defaultResponses[randomIndex]);
+                    
+                }, thinkingTime);
+                
+            } catch (error) {
+                console.error('Error processing input:', error);
+                showTypingIndicator(false);
+                addMessage("I'm sorry, I encountered an error. Could you please try asking something else?");
+            }
+        }
+
+        // Function to handle sending a message
+        function sendMessage(message) {
+            if (!message.trim()) return;
+            
+            // Add user message to chat
+            addMessage(message, true);
+            
+            // Clear input field
+            document.getElementById('user-input').value = '';
+            
+            // Process the message
+            processInput(message);
+        }
+
+        // Function to handle sending message from input field
+        function sendMessageFromInput() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            if (message) {
+                sendMessage(message);
+            }
+        }
+
+        // Handle Enter key press (Shift+Enter for new line, Enter to send)
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessageFromInput();
+            }
+        }
+
+        // Theme switching functionality
+        function initTheme() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            // Check for saved user preference, if any
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                themeIcon.textContent = '☀️';
+            } else {
+                document.body.classList.remove('dark');
+                themeIcon.textContent = '🌙';
+            }
+            
+            // Toggle theme on button click
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                
+                // Save user preference
+                if (document.body.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeIcon.textContent = '☀️';
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeIcon.textContent = '🌙';
+                }
+            });
+            
+            // Add smooth transition after page load to prevent flash of unstyled content
+            setTimeout(() => {
+                document.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
+            }, 100);
+        }
+
+        // Initialize the chat
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            initTheme();
+            
+            // Focus the input field when the page loads
+            document.getElementById('user-input').focus();
+            
+            // Add welcome message after a short delay
+            setTimeout(() => {
+                addMessage("Hi there! I'm Rhythm AI, here to share information about Rhythm Dahal. You can ask me about his background, academics, projects, or how to get in touch. What would you like to know?");
+            }, 500);
+        });
+    </script>
+</body>
+</html>
